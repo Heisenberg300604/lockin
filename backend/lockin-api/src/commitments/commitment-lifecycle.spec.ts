@@ -7,6 +7,7 @@ import {
 import {
   allowsSkip,
   evaluateLifecycle,
+  restartStartDate,
   validatePeriodFeasibility,
   type LifecycleCommitment,
 } from './commitment-lifecycle.js';
@@ -172,5 +173,26 @@ describe('commitment lifecycle', () => {
     expect(allowsSkip(commitment({ scheduledDays: [1, 3, 5] }))).toBe(false);
     expect(allowsSkip(commitment({ ruleFrequency: RuleFrequency.DAILY, targetCount: 1 }))).toBe(false);
     expect(allowsSkip(commitment({ kind: CommitmentKind.QUIT, ruleFrequency: RuleFrequency.DAILY }))).toBe(false);
+  });
+});
+
+describe('restartStartDate', () => {
+  it('restarts daily commitments today with the same length', () => {
+    expect(restartStartDate({ ruleFrequency: RuleFrequency.DAILY, windowDays: null, targetCount: 1, scheduledDays: [] }, '2026-12-03', 46)).toEqual({
+      start: '2026-12-03',
+      end: '2027-01-17',
+    });
+  });
+
+  it('waits for a start day where every period is still achievable', () => {
+    // 2026-12-06 is a Sunday: a 3-per-week target cannot fit a one-day first week.
+    expect(restartStartDate({ ruleFrequency: RuleFrequency.WEEKLY, windowDays: null, targetCount: 3, scheduledDays: [] }, '2026-12-06', 14)).toEqual({
+      start: '2026-12-07',
+      end: '2026-12-20',
+    });
+  });
+
+  it('gives up when no start in the next month can work', () => {
+    expect(restartStartDate({ ruleFrequency: RuleFrequency.WEEKLY, windowDays: null, targetCount: 5, scheduledDays: [] }, '2026-12-03', 3)).toBeNull();
   });
 });

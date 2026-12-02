@@ -77,6 +77,12 @@ model Commitment {
   reminderTime    String?         @map("reminder_time")
   /// Local day the last reminder or nudge email went out; at most one per day.
   lastRemindedOn  DateTime?       @map("last_reminded_on") @db.Date
+  /// 1 for a first attempt; a restart of a broken commitment is attempt + 1.
+  attempt         Int             @default(1)
+  /// The broken attempt this one restarted. Unique: each attempt restarts once.
+  restartedFromId String?         @unique @map("restarted_from_id") @db.Uuid
+  restartedFrom   Commitment?     @relation("Restarts", fields: [restartedFromId], references: [id], onDelete: SetNull)
+  restartedBy     Commitment?     @relation("Restarts")
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   user          UserProfile       @relation(fields: [userId], references: [id], onDelete: Cascade)
