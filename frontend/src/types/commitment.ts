@@ -11,6 +11,8 @@ export interface LocalProfile {
   id: string;
   email: string;
   name: string;
+  /** Master switch for reminder and "about to break" emails. */
+  emailReminders?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,6 +50,8 @@ export interface Commitment {
   breakReason?: string;
   /** First day watched by the inactivity rule (3 silent days break it). */
   inactivityStart?: string;
+  /** Daily reminder email time, "HH:MM" in the commitment's time zone; unset = off. */
+  reminderTime?: string;
   checkIns: CheckIn[];
   /** Check-in history is fetched only for the currently opened commitment. */
   checkInsLoaded?: boolean;
@@ -61,12 +65,15 @@ export interface CommitmentDraft {
   endDate: string;
   goalRule: GoalRule;
   reward: string;
+  reminderTime?: string | null;
 }
 
 export interface ProgressSummary {
   elapsedDays: number;
   durationDays: number;
   daysRemaining: number;
+  /** Set when the commitment broke; elapsed days are frozen on this date. */
+  endedOn?: string;
   elapsedPercent: number;
   successfulCheckIns: number;
   periodLabel: string;

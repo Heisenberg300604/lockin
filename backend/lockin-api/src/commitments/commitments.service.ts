@@ -70,6 +70,7 @@ export class CommitmentsService {
         windowDays: input.windowDays ?? null,
         scheduledDays: [...(input.scheduledDays ?? [])].sort((a, b) => a - b),
         reward: input.reward.trim(),
+        reminderTime: input.reminderTime ?? null,
         inactivityStart: dateFromKey(input.startDate),
       },
       include: { checkIns: true },
@@ -176,6 +177,7 @@ export class CommitmentsService {
           ? { description: input.description.trim() || null }
           : {}),
         ...(input.reward !== undefined ? { reward: input.reward.trim() } : {}),
+        ...(input.reminderTime !== undefined ? { reminderTime: input.reminderTime } : {}),
       },
       include: { checkIns: { orderBy: { date: 'asc' } } },
     });

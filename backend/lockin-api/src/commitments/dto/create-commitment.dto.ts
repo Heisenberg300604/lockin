@@ -17,6 +17,8 @@ import {
   RuleFrequency,
 } from '../../generated/prisma/client.js';
 
+import { REMINDER_TIME } from '../../notifications/reminder-rules.js';
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export class CreateCommitmentDto {
@@ -73,4 +75,9 @@ export class CreateCommitmentDto {
   @MinLength(1)
   @MaxLength(160)
   reward!: string;
+
+  /** Daily reminder email time, "HH:MM" local. Omit or null for no reminder. */
+  @IsOptional()
+  @Matches(REMINDER_TIME, { message: 'reminderTime must be a 24-hour HH:MM time.' })
+  reminderTime?: string | null;
 }

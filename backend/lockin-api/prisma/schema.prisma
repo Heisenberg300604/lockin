@@ -38,6 +38,10 @@ model UserProfile {
   id          String       @id @default(uuid()) @db.Uuid
   clerkId     String       @unique @map("clerk_id")
   displayName String?      @map("display_name")
+  /// Master switch for reminder and "about to break" emails.
+  emailReminders   Boolean @default(true) @map("email_reminders")
+  /// Secret for the one-click unsubscribe link in every email.
+  unsubscribeToken String  @unique @default(dbgenerated("gen_random_uuid()")) @map("unsubscribe_token") @db.Uuid
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   commitments Commitment[]
@@ -69,6 +73,10 @@ model Commitment {
   /// First calendar day the inactivity rule watches (3 silent days break the
   /// commitment). Reset on resume. NULL exempts the commitment from the rule.
   inactivityStart DateTime?       @map("inactivity_start") @db.Date
+  /// Daily reminder email time, "HH:MM" in the commitment's time zone. NULL = off.
+  reminderTime    String?         @map("reminder_time")
+  /// Local day the last reminder or nudge email went out; at most one per day.
+  lastRemindedOn  DateTime?       @map("last_reminded_on") @db.Date
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   user          UserProfile       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -77,6 +85,7 @@ model Commitment {
   @@index([userId, status, createdAt])
   @@index([userId, endDate])
   @@unique([userId, legacyId])
+  @@index([status])
   @@map("commitments")
 }
 

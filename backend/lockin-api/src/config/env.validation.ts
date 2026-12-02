@@ -36,6 +36,31 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CLERK_JWT_KEY?: string;
+
+  /** Resend API key. Unset: reminder emails are logged instead of sent. */
+  @IsOptional()
+  @IsString()
+  RESEND_API_KEY?: string;
+
+  /** Sender, e.g. "LockIn <reminders@yourdomain.com>" on a Resend-verified domain. */
+  @IsOptional()
+  @IsString()
+  EMAIL_FROM?: string;
+
+  /** Public frontend URL used in email links. Defaults to the first FRONTEND_ORIGINS entry. */
+  @IsOptional()
+  @IsString()
+  APP_URL?: string;
+
+  /** Public API base URL (…/api/v1) used for unsubscribe links. */
+  @IsOptional()
+  @IsString()
+  API_PUBLIC_URL?: string;
+
+  /** Set to "false" to stop the reminder scheduler (e.g. on extra replicas). */
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  REMINDERS_ENABLED?: string;
 }
 
 export function validateEnvironment(config: Record<string, unknown>) {

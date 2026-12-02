@@ -170,3 +170,18 @@ body { overflow-x:hidden; }
 @keyframes lockin-saving { from { opacity:1; } to { opacity:.55; } }
 @media (prefers-reduced-motion: reduce) { .calendar-days button.pending { animation:none; opacity:.7; } }
 .check-card p.check-warning { margin-top:10px; padding:8px 10px; border-left:3px solid var(--red); background:#f3dcd9; color:#7d1f18; font-weight:700; }
+
+/* Email reminders */
+label.toggle { display:flex; align-items:center; gap:10px; cursor:pointer; }
+label.toggle input { width:18px; height:18px; margin:0; padding:0; flex:none; accent-color:var(--ink); }
+.reminder-setting { margin-top:22px; padding:18px 20px; border:1px solid var(--line); background:var(--card); }
+.reminder-setting label.toggle { margin-top:0; }
+.reminder-setting label:not(.toggle) { margin-top:14px; max-width:200px; }
+.reminder-setting p { margin:12px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
+.reminder-panel { display:grid; gap:12px; }
+.reminder-panel .eyebrow { margin:0; }
+.reminder-panel p:not(.eyebrow) { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+.reminder-time { display:flex; gap:8px; }
+.reminder-time input { padding:10px 12px; }
+.reminder-time button { border:1px solid var(--ink); background:var(--ink); color:#fff; padding:0 14px; font-size:11px; font-weight:800; letter-spacing:1px; }
+.reminder-time button:disabled { opacity:.4; }

@@ -6,6 +6,7 @@ import { CommitmentsModule } from './commitments/commitments.module.js';
 import { validateEnvironment } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     HealthModule,
     CommitmentsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

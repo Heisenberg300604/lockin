@@ -1,4 +1,5 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { REMINDER_TIME } from '../../notifications/reminder-rules.js';
 
 export class UpdateCommitmentDto {
   @IsOptional()
@@ -17,4 +18,9 @@ export class UpdateCommitmentDto {
   @MinLength(1)
   @MaxLength(160)
   reward?: string;
+
+  /** Daily reminder email time, "HH:MM" local; null turns reminders off. */
+  @IsOptional()
+  @Matches(REMINDER_TIME, { message: 'reminderTime must be a 24-hour HH:MM time.' })
+  reminderTime?: string | null;
 }
