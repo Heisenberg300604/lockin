@@ -185,3 +185,7 @@ label.toggle input { width:18px; height:18px; margin:0; padding:0; flex:none; ac
 .reminder-time input { padding:10px 12px; }
 .reminder-time button { border:1px solid var(--ink); background:var(--ink); color:#fff; padding:0 14px; font-size:11px; font-weight:800; letter-spacing:1px; }
 .reminder-time button:disabled { opacity:.4; }
+
+/* Restarted attempts */
+.detail-title .attempt-label { margin-bottom:12px; color:var(--muted); }
+.attempt-link { margin-left:10px; border:0; padding:0; background:transparent; color:var(--muted); font-size:12px; font-weight:700; text-decoration:underline; }
