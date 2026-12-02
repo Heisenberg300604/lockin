@@ -98,6 +98,13 @@ export class CommitmentsController {
     return this.commitments.resume(user.clerkId, id);
   }
 
+  @Post(':id/restart')
+  @ApiCreatedResponse({ description: 'A new attempt of the broken commitment, starting on a fresh timeline.' })
+  @ApiConflictResponse({ description: 'Only broken commitments can be restarted.' })
+  restart(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    return this.commitments.restart(user.clerkId, id);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse({ description: 'Commitment and its check-ins deleted.' })

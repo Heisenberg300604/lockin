@@ -27,6 +27,7 @@ import {
   daysBetween,
   evaluateLifecycle,
   isoWeekday,
+  restartStartDate,
   validatePeriodFeasibility,
 } from './commitment-lifecycle.js';
 
@@ -279,6 +280,65 @@ export class CommitmentsService {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException('This date has already been logged.');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Starts a new attempt of a broken commitment: same rules, reward, length,
+   * and reminder, on a fresh timeline. The broken attempt is left untouched as
+   * history. Idempotent: restarting the same attempt again returns the first
+   * restart instead of creating a duplicate.
+   */
+  async restart(clerkId: string, id: string) {
+    const existing = await this.findOwned(clerkId, id);
+    await this.reconcile(existing);
+    const broken = await this.findOwned(clerkId, id);
+    if (broken.status !== CommitmentStatus.BROKEN) {
+      throw new ConflictException('Only broken commitments can be restarted.');
+    }
+    const previousRestart = () =>
+      this.prisma.commitment.findUnique({
+        where: { restartedFromId: broken.id },
+        include: { checkIns: { orderBy: { date: 'asc' } } },
+      });
+    const already = await previousRestart();
+    if (already) return already;
+
+    const lengthDays = Math.min(365, daysBetween(dateKey(broken.startDate), dateKey(broken.endDate)) + 1);
+    const timeline = restartStartDate(broken, todayIn(broken.timeZone), lengthDays);
+    if (!timeline) {
+      throw new BadRequestException('This schedule cannot restart with its current length. Create a new commitment instead.');
+    }
+
+    try {
+      return await this.prisma.commitment.create({
+        data: {
+          userId: broken.userId,
+          title: broken.title,
+          description: broken.description,
+          kind: broken.kind,
+          startDate: dateFromKey(timeline.start),
+          endDate: dateFromKey(timeline.end),
+          timeZone: broken.timeZone,
+          ruleFrequency: broken.ruleFrequency,
+          targetCount: broken.targetCount,
+          windowDays: broken.windowDays,
+          scheduledDays: broken.scheduledDays,
+          reward: broken.reward,
+          reminderTime: broken.reminderTime,
+          inactivityStart: dateFromKey(timeline.start),
+          attempt: broken.attempt + 1,
+          restartedFromId: broken.id,
+        },
+        include: { checkIns: { orderBy: { date: 'asc' } } },
+      });
+    } catch (error) {
+      // A concurrent restart of the same attempt won the unique constraint.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const winner = await previousRestart();
+        if (winner) return winner;
       }
       throw error;
     }

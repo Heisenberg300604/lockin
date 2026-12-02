@@ -102,6 +102,29 @@ export function validatePeriodFeasibility(input: Pick<LifecycleCommitment, 'star
     : null;
 }
 
+/** Longest look-ahead for a restart's first feasible start day. */
+const RESTART_SEARCH_DAYS = 31;
+
+/**
+ * First day, from today on, that a restarted attempt of `lengthDays` can start
+ * with every rule period still achievable. A weekly target of 3 cannot start
+ * on a Sunday, so it waits for Monday; daily and quit rules start today.
+ */
+export function restartStartDate(
+  input: Pick<LifecycleCommitment, 'ruleFrequency' | 'windowDays' | 'targetCount' | 'scheduledDays'>,
+  today: string,
+  lengthDays: number,
+) {
+  for (let offset = 0; offset <= RESTART_SEARCH_DAYS; offset += 1) {
+    const start = addDays(today, offset);
+    const end = addDays(start, lengthDays - 1);
+    if (!validatePeriodFeasibility({ ...input, startDate: dateFromKey(start), endDate: dateFromKey(end) })) {
+      return { start, end };
+    }
+  }
+  return null;
+}
+
 function periodIsClosed(input: LifecycleCommitment, period: RulePeriod, today: string) {
   if (input.ruleFrequency === RuleFrequency.DAILY) {
     return today > addDays(period.end, DAILY_BACKFILL_DAYS);
