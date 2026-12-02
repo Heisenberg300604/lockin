@@ -52,6 +52,10 @@ export interface Commitment {
   inactivityStart?: string;
   /** Daily reminder email time, "HH:MM" in the commitment's time zone; unset = off. */
   reminderTime?: string;
+  /** 1 for a first attempt; restarts of a broken commitment count up. */
+  attempt: number;
+  /** The broken attempt this one restarted. */
+  restartedFromId?: string;
   checkIns: CheckIn[];
   /** Check-in history is fetched only for the currently opened commitment. */
   checkInsLoaded?: boolean;
