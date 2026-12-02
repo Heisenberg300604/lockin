@@ -14,11 +14,16 @@ export class UsersService {
     });
   }
 
-  async updateDisplayName(clerkId: string, displayName?: string) {
+  /** Updates only the fields sent, so saving one setting never clears another. */
+  async updateProfile(clerkId: string, input: { displayName?: string; emailReminders?: boolean }) {
+    const data = {
+      ...(input.displayName !== undefined ? { displayName: input.displayName.trim() || null } : {}),
+      ...(input.emailReminders !== undefined ? { emailReminders: input.emailReminders } : {}),
+    };
     return this.prisma.userProfile.upsert({
       where: { clerkId },
-      create: { clerkId, displayName: displayName?.trim() || null },
-      update: { displayName: displayName?.trim() || null },
+      create: { clerkId, ...data },
+      update: data,
     });
   }
 }
